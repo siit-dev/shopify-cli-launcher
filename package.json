@@ -1,0 +1,33 @@
+{
+  "name": "@smartimpact-it/shopify-cli-launcher",
+  "version": "1.0.0",
+  "description": "Version guard, launcher, and JSON adapters for Shopify CLI theme commands",
+  "type": "commonjs",
+  "main": "index.js",
+  "bin": {
+    "shopify-cli-launcher": "bin/shopify-cli-launcher.js"
+  },
+  "files": [
+    "index.js",
+    "bin/shopify-cli-launcher.js"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/siit-dev/shopify-cli-launcher.git"
+  },
+  "author": "SmartImpact",
+  "license": "MIT",
+  "dependencies": {
+    "cross-spawn": "7.0.6",
+    "execa": "5.1.1"
+  }
+}

@@ -1,0 +1,51 @@
+name: Shopify CLI compatibility
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CI: '1'
+  SHOPIFY_CLI_NO_ANALYTICS: '1'
+
+jobs:
+  shopify-cli-tooling:
+    name: Shopify CLI tooling (${{ matrix.cli }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        cli: ['3.94.3', '4.9.0', '4', '5.0.0', '5']
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --legacy-peer-deps=false
+      - name: Install compatibility CLI
+        shell: bash
+        run: |
+          npm install -g "@shopify/cli@${{ matrix.cli }}"
+          version=$(shopify version | grep -Eo '[0-9]+\.[0-9]+\.[0-9]+' | tail -n 1)
+          echo "SHOPIFY_CLI_MATRIX_VERSION=$version" >> "$GITHUB_ENV"
+      - run: npm test
+        env:
+          SHOPIFY_CLI_MATRIX_BIN: shopify
+
+  shopify-cli-windows:
+    name: Shopify CLI Windows launcher
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --legacy-peer-deps=false --ignore-scripts
+      - run: node --test tests/shopify-cli/portable-launcher.test.mjs
